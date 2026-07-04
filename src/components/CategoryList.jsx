@@ -9,7 +9,9 @@ function CategoryList({ categories, activeCategory, setActiveCategory }) {
   const getImageUrl = (imagePath) => {
     if (!imagePath) return null;
     if (imagePath.startsWith('http')) return imagePath;
-    return `http://127.0.0.1:8000${imagePath}`;
+    const apiUrl = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api';
+    const mediaBaseUrl = apiUrl.replace(/\/api\/?$/, '');
+    return `${mediaBaseUrl}${imagePath}`;
   };
 
   return (

@@ -1,7 +1,9 @@
 import './ViewedProducts.css';
 
 function ViewedProducts({ viewedProducts, products, addToCart, addToViewed, getImageUrl }) {
-  const viewedItems = products.filter(p => viewedProducts.includes(p.id));
+  const safeProducts = Array.isArray(products) ? products : [];
+  const safeViewed = Array.isArray(viewedProducts) ? viewedProducts : [];
+  const viewedItems = safeProducts.filter(p => safeViewed.includes(p.id));
 
   if (viewedItems.length === 0) return null;
 

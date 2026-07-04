@@ -11,6 +11,8 @@ import Cart from './pages/Cart';
 import './App.css';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api';
+// API_URL oxiridagi "/api" ni olib tashlab, media (rasm) fayllar uchun asosiy manzilni olamiz
+const MEDIA_BASE_URL = API_URL.replace(/\/api\/?$/, '');
 
 function App() {
   const navigate = useNavigate();
@@ -27,12 +29,22 @@ function App() {
   
   const [viewed, setViewed] = useState(() => {
     const saved = localStorage.getItem('viewedProducts');
-    return saved ? JSON.parse(saved) : [];
+    try {
+      const parsed = saved ? JSON.parse(saved) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
   });
   
   const [cart, setCart] = useState(() => {
     const saved = localStorage.getItem('cart');
-    return saved ? JSON.parse(saved) : [];
+    try {
+      const parsed = saved ? JSON.parse(saved) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
   });
   
   const [activeCategory, setActiveCategory] = useState('all');
@@ -58,7 +70,8 @@ function App() {
     try {
       const res = await fetch(`${API_URL}/categories/`);
       if (!res.ok) throw new Error('Kategoriyalarni yuklashda xatolik');
-      setCategories(await res.json());
+      const data = await res.json();
+      setCategories(Array.isArray(data) ? data : (data.results || []));
     } catch (err) {
       setError(err.message);
       setCategories([]);
@@ -69,7 +82,8 @@ function App() {
     try {
       const res = await fetch(`${API_URL}/products/`);
       if (!res.ok) throw new Error('Mahsulotlarni yuklashda xatolik');
-      setProducts(await res.json());
+      const data = await res.json();
+      setProducts(Array.isArray(data) ? data : (data.results || []));
     } catch (err) {
       setError(err.message);
       setProducts([]);
@@ -125,7 +139,7 @@ function App() {
     if (!product) return null;
     if (product.image) {
       if (product.image.startsWith('http')) return product.image;
-      return `http://127.0.0.1:8000${product.image}`;
+      return `${MEDIA_BASE_URL}${product.image}`;
     }
     return null;
   };

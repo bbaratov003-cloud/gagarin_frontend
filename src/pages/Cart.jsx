@@ -4,6 +4,14 @@ import './Cart.css';
 
 // API manzili (App.jsx dagi bilan bir xil bo‘lishi kerak)
 const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api';
+// API_URL oxiridagi "/api" ni olib tashlab, media (rasm) fayllar uchun asosiy manzilni olamiz
+const MEDIA_BASE_URL = API_URL.replace(/\/api\/?$/, '');
+
+const getImageUrl = (image) => {
+  if (!image) return null;
+  if (image.startsWith('http')) return image;
+  return `${MEDIA_BASE_URL}${image}`;
+};
 
 function Cart({ cart, setCart, darkMode }) {
   const navigate = useNavigate();
@@ -114,7 +122,14 @@ function Cart({ cart, setCart, darkMode }) {
       itemsCount: totalItems,
       date: new Date().toISOString()
     };
-    const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+    let orders = [];
+    try {
+      const saved = localStorage.getItem('orders');
+      const parsed = saved ? JSON.parse(saved) : [];
+      orders = Array.isArray(parsed) ? parsed : [];
+    } catch {
+      orders = [];
+    }
     orders.unshift(orderData);
     localStorage.setItem('orders', JSON.stringify(orders));
     return orderData;
@@ -197,7 +212,7 @@ function Cart({ cart, setCart, darkMode }) {
               <div key={item.id} className="cart-item">
                 <div className="cart-item-product">
                   <div className="cart-item-image">
-                    {item.image ? <img src={item.image} alt={item.name} /> : <span className="product-emoji">📦</span>}
+                    {item.image ? <img src={getImageUrl(item.image)} alt={item.name} /> : <span className="product-emoji">📦</span>}
                   </div>
                   <div className="cart-item-info">
                     <h3>{item.name}</h3>
